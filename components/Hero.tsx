@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import IsoPlan from "./IsoPlan";
-import { edificio, marca, pisos, tipologias } from "@/data/edificio";
+import RoomScene from "./RoomScene";
+import { edificio, escenaDe, marca, pisos, tipologias, type Room } from "@/data/edificio";
 
 // Hero con el render real de la torre. Las bandas de cada piso están medidas
 // sobre la imagen (en píxeles de la imagen original, 1066 × 906).
@@ -22,6 +23,14 @@ const pisoY = (n: number) => TORRE.base - n * TORRE.alto;
 export default function Hero() {
   const [sel, setSel] = useState(Math.round(edificio.pisos / 2));
   const [zoom, setZoom] = useState<number | null>(null);
+  // ambiente abierto dentro de la planta (segundo nivel de zoom)
+  const [amb, setAmb] = useState<{ room: Room; fx: number; fy: number } | null>(null);
+  const ambRef = useRef(amb);
+  ambRef.current = amb;
+  const irAPiso = (n: number | null) => {
+    setAmb(null);
+    setZoom(n);
+  };
   const svgRef = useRef<SVGSVGElement>(null);
   const selRef = useRef(sel);
   selRef.current = sel;
@@ -31,7 +40,11 @@ export default function Hero() {
   const cardY = Math.min(Math.max(pisoY(sel) + TORRE.alto / 2 - 72, 20), IMG.h - 160);
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setZoom(null);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (ambRef.current) setAmb(null);
+      else setZoom(null);
+    };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
@@ -108,7 +121,7 @@ export default function Hero() {
               fill="transparent"
               className="cursor-pointer"
               onMouseMove={mover}
-              onClick={() => setZoom(selRef.current)}
+              onClick={() => irAPiso(selRef.current)}
             />
           </motion.g>
 
@@ -150,7 +163,7 @@ export default function Hero() {
                         </div>
                       </motion.div>
                     </AnimatePresence>
-                    <button onClick={() => setZoom(sel)} className="mt-2 text-[11px] font-medium text-[#f0c58a] hover:text-white">
+                    <button onClick={() => irAPiso(sel)} className="mt-2 text-[11px] font-medium text-[#f0c58a] hover:text-white">
                       Ver la planta →
                     </button>
                   </div>
@@ -202,7 +215,14 @@ export default function Hero() {
               animate={{ scale: 1, y: 0, opacity: 1, transition: { delay: 0.9, duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
               className="mx-auto w-full max-w-[760px]"
             >
-              <IsoPlan rooms={tipo.ambientes} />
+              <motion.div
+                animate={amb ? { scale: 3.2, opacity: 0 } : { scale: 1, opacity: 1 }}
+                transition={amb ? { scale: { duration: 0.8, ease: [0.65, 0, 0.35, 1] }, opacity: { delay: 0.45, duration: 0.35 } } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: amb ? `${amb.fx * 100}% ${amb.fy * 100}%` : "50% 50%" }}
+              >
+                <IsoPlan rooms={tipo.ambientes} onSelect={(room, fx, fy) => setAmb({ room, fx, fy })} />
+              </motion.div>
+              <p className="mt-2 text-center text-[12px] text-white/45">Hacé clic en un ambiente para entrar</p>
             </motion.div>
             <motion.aside
               initial={{ x: 30, opacity: 0 }}
@@ -224,10 +244,10 @@ export default function Hero() {
                   : "Este piso está vendido. Consultá por unidades similares."}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#contacto" onClick={() => setZoom(null)} className="rounded-full bg-[#f0c58a] px-6 py-3 text-[13px] font-medium text-[#1a140d] transition hover:bg-white">
+                <a href="#contacto" onClick={() => irAPiso(null)} className="rounded-full bg-[#f0c58a] px-6 py-3 text-[13px] font-medium text-[#1a140d] transition hover:bg-white">
                   Consultar este piso
                 </a>
-                <button onClick={() => setZoom(null)} className="rounded-full border border-white/30 px-6 py-3 text-[13px] text-white transition hover:border-white">
+                <button onClick={() => irAPiso(null)} className="rounded-full border border-white/30 px-6 py-3 text-[13px] text-white transition hover:border-white">
                   ← Volver a la torre
                 </button>
               </div>
@@ -240,7 +260,7 @@ export default function Hero() {
                       key={d}
                       onClick={() => {
                         setSel(n);
-                        setZoom(n);
+                        irAPiso(n);
                       }}
                       className="text-[12px] text-white/50 hover:text-white"
                     >
@@ -250,6 +270,56 @@ export default function Hero() {
                 })}
               </div>
             </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ambiente: tercer nivel, aparece al terminar el zoom sobre la planta */}
+      <AnimatePresence>
+        {zoom && amb && (
+          <motion.div
+            key="ambiente"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { delay: 0.55, duration: 0.5 } }}
+            exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            className="absolute inset-0 z-30 overflow-hidden bg-black"
+          >
+            <motion.div
+              key={amb.room.name}
+              initial={{ scale: 1.25 }}
+              animate={{ scale: 1, transition: { delay: 0.55, duration: 1.4, ease: [0.22, 1, 0.36, 1] } }}
+              className="absolute inset-0"
+            >
+              <RoomScene escena={escenaDe(amb.room.name)!} className="h-full w-full" />
+            </motion.div>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1322]/80 via-transparent via-45% to-[#0b1322]/20" />
+            <div className="absolute inset-x-0 bottom-0 px-6 pb-10 md:px-12 md:pb-14">
+              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: { delay: 0.9, duration: 0.6 } }}>
+                <div className="text-[11px] uppercase tracking-[0.3em] text-white/60">
+                  Piso {zoom}° · {tipo?.nombre}
+                </div>
+                <h2 className="mt-1 font-serif text-6xl font-light italic text-white md:text-[110px] md:leading-[0.95]">{amb.room.name}</h2>
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <button onClick={() => setAmb(null)} className="rounded-full bg-white px-5 py-2.5 text-[12px] font-medium text-black transition hover:bg-[#f0c58a]">
+                    ← Volver a la planta
+                  </button>
+                  {tipo?.ambientes
+                    .filter((r) => escenaDe(r.name) && r.name !== amb.room.name)
+                    .map((r) => (
+                      <button
+                        key={r.name}
+                        onClick={() => setAmb({ ...amb, room: r })}
+                        className="rounded-full border border-white/30 px-4 py-2.5 text-[12px] text-white/85 backdrop-blur transition hover:border-white"
+                      >
+                        {r.name}
+                      </button>
+                    ))}
+                </div>
+              </motion.div>
+            </div>
+            <div className="absolute right-6 top-24 rounded-full bg-black/30 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 backdrop-blur md:right-12">
+              Ilustración
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

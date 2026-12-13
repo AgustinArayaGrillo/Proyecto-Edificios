@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Room } from "@/data/edificio";
+import { escenaDe, type Room } from "@/data/edificio";
 
 // Planta isométrica generada a partir de los ambientes (en metros).
 // Cuando haya renders reales de planta, este componente se puede reemplazar por una imagen.
@@ -21,8 +21,8 @@ const humedo = (n: string) => /Baño|Cocina|Lavadero|Toilette/.test(n);
 
 function floorColor(r: Room) {
   if (r.tipo === "agua") return "#5cc4d4";
-  if (r.tipo === "balcon") return "#b8ab97";
-  return humedo(r.name) ? "#e9e5dd" : "#d6c19e";
+  if (r.tipo === "balcon") return "#b59472"; // deck
+  return humedo(r.name) ? "#d9dad8" : "#c4c3bf"; // porcelanato gris
 }
 
 function wallsFor(r: Room): Box[] {
@@ -62,7 +62,14 @@ function BoxShape({ b }: { b: Box }) {
   );
 }
 
-export default function IsoPlan({ rooms }: { rooms: Room[] }) {
+type Props = {
+  rooms: Room[];
+  // Si se pasa, los ambientes con escena se pueden clickear. fx/fy: centro del ambiente
+  // como fracción del dibujo (para hacer zoom hacia ese punto).
+  onSelect?: (room: Room, fx: number, fy: number) => void;
+};
+
+export default function IsoPlan({ rooms, onSelect }: Props) {
   const [hover, setHover] = useState<string | null>(null);
 
   const minx = Math.min(...rooms.map((r) => r.x));
@@ -96,9 +103,14 @@ export default function IsoPlan({ rooms }: { rooms: Room[] }) {
           fill={hover === r.name ? "#e8c88f" : floorColor(r)}
           stroke="rgba(0,0,0,0.08)"
           strokeWidth={1}
-          className="transition-colors duration-300 cursor-pointer"
+          className={`transition-colors duration-300 ${onSelect && escenaDe(r.name) ? "cursor-zoom-in" : "cursor-default"}`}
           onMouseEnter={() => setHover(r.name)}
           onMouseLeave={() => setHover(null)}
+          onClick={() => {
+            if (!onSelect || !escenaDe(r.name)) return;
+            const [cx, cy] = iso(r.x + r.w / 2, r.y + r.d / 2, 0);
+            onSelect(r, (cx - vx) / vw, (cy - vy) / vh);
+          }}
         />
       ))}
       {boxes.map((b, i) => (

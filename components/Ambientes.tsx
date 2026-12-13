@@ -2,68 +2,96 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import RoomScene from "./RoomScene";
 import { ambientesGaleria } from "@/data/edificio";
 
-// Galería de ambientes. Cada escena es un placeholder: va el render final de cada ambiente.
+// Galería de ambientes. Las escenas son ilustraciones provisorias: se reemplazan por renders.
+const DURACION = 6000;
 
 export default function Ambientes() {
   const [i, setI] = useState(0);
+  const [pausa, setPausa] = useState(false);
   const a = ambientesGaleria[i];
 
   useEffect(() => {
-    const t = setTimeout(() => setI((i + 1) % ambientesGaleria.length), 6000);
+    if (pausa) return;
+    const t = setTimeout(() => setI((i + 1) % ambientesGaleria.length), DURACION);
     return () => clearTimeout(t);
-  }, [i]);
-
-  const [c0, c1, c2] = a.paleta;
+  }, [i, pausa]);
 
   return (
-    <section id="ambientes" className="relative h-[90svh] min-h-[600px] overflow-hidden bg-black text-white">
-      <AnimatePresence>
-        <motion.div
-          key={a.id}
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ opacity: { duration: 1 }, scale: { duration: 7, ease: "linear" } }}
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(ellipse at 75% 30%, ${c2}cc 0%, transparent 45%), radial-gradient(ellipse at 20% 90%, ${c1} 0%, transparent 60%), linear-gradient(160deg, ${c1} 0%, ${c0} 70%)`,
-          }}
-        >
-          {/* ventanal */}
-          <div className="absolute right-[8%] top-[12%] grid h-[58%] w-[42%] grid-cols-3 gap-2 opacity-60">
-            {[0, 1, 2].map((k) => (
-              <div key={k} className="border border-white/20" style={{ background: `linear-gradient(180deg, ${c2}55, transparent)` }} />
+    <section id="ambientes" className="relative overflow-hidden bg-[#0b1322] py-24 text-white md:py-32">
+      <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] md:px-12">
+        <div className="order-2 md:order-1">
+          <div className="text-[11px] uppercase tracking-[0.3em] text-white/50">Ambientes</div>
+          <div className="relative mt-4 h-[1.1em] font-serif text-6xl font-light italic md:text-[104px]">
+            <AnimatePresence mode="wait">
+              <motion.h2
+                key={a.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-x-0 top-0 leading-none"
+              >
+                {a.nombre}
+              </motion.h2>
+            </AnimatePresence>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={a.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.15 } }}
+              exit={{ opacity: 0 }}
+              className="mt-6 max-w-sm text-[15px] leading-relaxed text-white/65"
+            >
+              {a.nota}
+            </motion.p>
+          </AnimatePresence>
+
+          <div className="mt-12 max-w-sm border-t border-white/10" onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
+            {ambientesGaleria.map((x, k) => (
+              <button
+                key={x.id}
+                onClick={() => setI(k)}
+                className={`relative flex w-full items-center justify-between border-b border-white/10 py-4 text-left text-[14px] transition ${
+                  k === i ? "text-white" : "text-white/45 hover:text-white/80"
+                }`}
+              >
+                <span>{x.nombre}</span>
+                <span className={`transition ${k === i ? "text-[#f0c58a]" : "opacity-0"}`}>→</span>
+                {k === i && (
+                  <motion.span
+                    key={`${x.id}-${pausa}`}
+                    className="absolute bottom-[-1px] left-0 h-px bg-[#f0c58a]"
+                    initial={{ width: "0%" }}
+                    animate={{ width: pausa ? "100%" : "100%" }}
+                    transition={{ duration: pausa ? 0.3 : DURACION / 1000, ease: "linear" }}
+                  />
+                )}
+              </button>
             ))}
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-[30%]" style={{ background: `linear-gradient(0deg, ${c0}, transparent)` }} />
-        </motion.div>
-      </AnimatePresence>
+        </div>
 
-      <div className="absolute right-6 top-6 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/60 backdrop-blur md:right-12 md:top-10">
-        Render ilustrativo
-      </div>
-
-      <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-10 md:px-12 md:pb-14">
-        <AnimatePresence mode="wait">
-          <motion.div key={a.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6 }}>
-            <div className="text-[11px] uppercase tracking-[0.3em] text-white/60">{a.nota}</div>
-            <h2 className="mt-2 font-serif text-6xl font-light italic md:text-[120px] md:leading-[0.95]">{a.nombre}</h2>
-          </motion.div>
-        </AnimatePresence>
-        <div className="mt-10 flex flex-wrap gap-2">
-          {ambientesGaleria.map((x, k) => (
-            <button
-              key={x.id}
-              onClick={() => setI(k)}
-              className={`relative overflow-hidden rounded-full border px-5 py-2 text-[12px] transition ${
-                k === i ? "border-white bg-white text-black" : "border-white/30 text-white/80 hover:border-white"
-              }`}
+        <div className="relative order-1 aspect-[10/7] w-full overflow-hidden rounded-[3px] bg-black md:order-2 md:justify-self-end">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={a.id}
+              initial={{ opacity: 0, scale: 1.08 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ opacity: { duration: 0.9 }, scale: { duration: DURACION / 1000 + 1, ease: "linear" } }}
+              className="absolute inset-0"
             >
-              {x.nombre}
-            </button>
-          ))}
+              <RoomScene escena={a.id} className="h-full w-full" />
+            </motion.div>
+          </AnimatePresence>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+          <div className="absolute bottom-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 backdrop-blur">
+            Ilustración
+          </div>
         </div>
       </div>
     </section>
