@@ -42,13 +42,13 @@ export const edificio = {
   nombre: "Torre Mafalda",
   direccion: "Av. Guillermo Marconi 1115",
   ciudad: "Río Cuarto, Córdoba",
-  pisos: 18,
+  pisos: 24, // según el render; confirmar con la constructora
   obra: "2015 — 2019",
   estado: "Entregado",
   arquitectura: "Tacite · Molina Arquitectas",
   usos: "Viviendas, cocheras y locales",
   descripcion:
-    "Dieciocho pisos sobre Avenida Marconi, con vistas abiertas a toda la ciudad. Departamentos pensados para la luz, balcones amplios y una terraza que mira al atardecer de Río Cuarto.",
+    "Una torre blanca sobre Avenida Marconi, con vistas abiertas a toda la ciudad y al horizonte de la llanura. Departamentos pensados para la luz, balcones amplios y una terraza que mira al atardecer de Río Cuarto.",
 };
 
 const living = { x: 0.6, y: 0.6, w: 2.2, d: 0.9, h: 0.45 };
@@ -62,7 +62,7 @@ export const tipologias: Tipologia[] = [
     m2Totales: 56,
     dormitorios: 1,
     banos: 1,
-    pisos: "1° al 16°",
+    pisos: "1° al 22°",
     caracteristicas: ["Cocina integrada", "Balcón al frente", "Placard completo", "Preinstalación de aire"],
     ambientes: [
       { name: "Living comedor", x: 0, y: 0, w: 5, d: 4.2, muebles: [living, { x: 3, y: 2.4, w: 1.4, d: 0.9, h: 0.75 }] },
@@ -81,7 +81,7 @@ export const tipologias: Tipologia[] = [
     m2Totales: 86,
     dormitorios: 2,
     banos: 2,
-    pisos: "1° al 16°",
+    pisos: "1° al 22°",
     caracteristicas: ["Suite con baño privado", "Balcón con parrilla", "Lavadero independiente", "Cochera opcional"],
     ambientes: [
       { name: "Living comedor", x: 0, y: 0, w: 6, d: 4.5, muebles: [living, { x: 3.6, y: 2.6, w: 1.6, d: 1, h: 0.75 }] },
@@ -97,12 +97,12 @@ export const tipologias: Tipologia[] = [
   {
     id: "ph",
     nombre: "Penthouse",
-    subtitulo: "Pisos 17 y 18",
+    subtitulo: "Pisos 23 y 24",
     m2Cubiertos: 132,
     m2Totales: 190,
     dormitorios: 3,
     banos: 3,
-    pisos: "17° y 18°",
+    pisos: "23° y 24°",
     caracteristicas: ["Terraza con piscina", "Vista 360° de la ciudad", "Parrilla y solárium", "Dos cocheras"],
     ambientes: [
       { name: "Living comedor", x: 0, y: 0, w: 7, d: 5, muebles: [{ x: 0.6, y: 0.6, w: 2.8, d: 1, h: 0.45 }, { x: 4.4, y: 2.8, w: 2, d: 1, h: 0.75 }] },
@@ -118,11 +118,11 @@ export const tipologias: Tipologia[] = [
 ];
 
 // DEMO: disponibilidad por piso
-export const pisos: Piso[] = Array.from({ length: 18 }, (_, i) => {
+export const pisos: Piso[] = Array.from({ length: edificio.pisos }, (_, i) => {
   const numero = i + 1;
-  const ph = numero >= 17;
+  const ph = numero > edificio.pisos - 2;
   const unidades = ph ? 1 : 4;
-  const disponibles = ph ? (numero === 18 ? 1 : 0) : [0, 1, 2, 1, 0, 3][numero % 6];
+  const disponibles = ph ? (numero === edificio.pisos ? 1 : 0) : [0, 1, 2, 1, 0, 3][numero % 6];
   return { numero, tipologia: ph ? "Penthouse" : "1 y 2 dormitorios", unidades, disponibles };
 });
 
@@ -130,7 +130,7 @@ export const ambientesGaleria = [
   { id: "living", nombre: "Living", nota: "Luz de tarde sobre Marconi", paleta: ["#2b1d14", "#8a5a34", "#e7b77a"] },
   { id: "cocina", nombre: "Cocina", nota: "Integrada, con isla", paleta: ["#1c1a17", "#6d5a45", "#d8c3a2"] },
   { id: "balcon", nombre: "Balcón", nota: "Parrilla y vista abierta", paleta: ["#0f1a2a", "#3a5876", "#f0a35e"] },
-  { id: "terraza", nombre: "Terraza y piscina", nota: "Penthouse, piso 18", paleta: ["#081622", "#14506a", "#58c1d0"] },
+  { id: "terraza", nombre: "Terraza y piscina", nota: "Penthouse, último piso", paleta: ["#081622", "#14506a", "#58c1d0"] },
 ];
 
 export const otrosEdificios = [
