@@ -28,6 +28,7 @@ export type Tipologia = {
 export type Piso = {
   numero: number;
   tipologia: string;
+  tipologiaId: string; // qué planta se muestra al hacer zoom
   unidades: number;
   disponibles: number;
 };
@@ -123,7 +124,7 @@ export const pisos: Piso[] = Array.from({ length: edificio.pisos }, (_, i) => {
   const ph = numero > edificio.pisos - 2;
   const unidades = ph ? 1 : 4;
   const disponibles = ph ? (numero === edificio.pisos ? 1 : 0) : [0, 1, 2, 1, 0, 3][numero % 6];
-  return { numero, tipologia: ph ? "Penthouse" : "1 y 2 dormitorios", unidades, disponibles };
+  return { numero, tipologia: ph ? "Penthouse" : "1 y 2 dormitorios", tipologiaId: ph ? "ph" : "2d", unidades, disponibles };
 });
 
 export const ambientesGaleria = [
