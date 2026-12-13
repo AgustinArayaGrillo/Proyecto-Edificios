@@ -11,7 +11,7 @@ const H = 900;
 const GROUND = 840;
 const PB = 46;
 const FH = 36;
-const TX = 980; // borde izquierdo de la torre
+const TX = 930; // borde izquierdo de la torre
 const TW = 190;
 const SIDE = 58;
 
@@ -147,10 +147,10 @@ export default function Hero() {
           const r = rand(i + 11);
           const x = i * 42 + r() * 20;
           const s = 24 + r() * 30;
-          return <circle key={i} cx={x} cy={GROUND + 18 - r() * 10} r={s} fill={i % 2 ? "#0c1712" : "#0f1d16"} />;
+          return <circle pointerEvents="none" key={i} cx={x} cy={GROUND + 18 - r() * 10} r={s} fill={i % 2 ? "#0c1712" : "#0f1d16"} />;
         })}
         <rect x={0} y={GROUND + 20} width={W} height={H - GROUND} fill="#0a120e" />
-        <rect width={W} height={H} fill="url(#fade)" />
+        <rect width={W} height={H} fill="url(#fade)" pointerEvents="none" />
 
         {/* ficha del piso */}
         <foreignObject x={TX + TW + SIDE + 70} y={cardY - 80} width={220} height={170}>
@@ -177,8 +177,8 @@ export default function Hero() {
         </foreignObject>
       </svg>
 
-      <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-20 md:px-12 md:pb-28">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }} className="max-w-xl">
+      <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-20 md:px-12 md:pb-28">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }} className="pointer-events-auto max-w-xl">
           <div className="mb-5 text-[11px] uppercase tracking-[0.3em] text-white/60">
             {edificio.direccion} · {edificio.ciudad}
           </div>
