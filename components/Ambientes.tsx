@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import RoomScene from "./RoomScene";
+import EscenaImg from "./Escena";
 import { ambientesGaleria } from "@/data/edificio";
 
 // Galería de ambientes. Las escenas son ilustraciones provisorias: se reemplazan por renders.
@@ -85,12 +85,12 @@ export default function Ambientes() {
               transition={{ opacity: { duration: 0.9 }, scale: { duration: DURACION / 1000 + 1, ease: "linear" } }}
               className="absolute inset-0"
             >
-              <RoomScene escena={a.id} className="h-full w-full" />
+              <EscenaImg escena={a.id} className="h-full w-full" />
             </motion.div>
           </AnimatePresence>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
           <div className="absolute bottom-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 backdrop-blur">
-            Ilustración
+            Render ilustrativo
           </div>
         </div>
       </div>

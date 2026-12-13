@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import IsoPlan from "./IsoPlan";
-import RoomScene from "./RoomScene";
+import EscenaImg from "./Escena";
 import { edificio, escenaDe, marca, pisos, tipologias, type Room } from "@/data/edificio";
 
 // Hero con el render real de la torre. Las bandas de cada piso están medidas
@@ -290,7 +290,7 @@ export default function Hero() {
               animate={{ scale: 1, transition: { delay: 0.55, duration: 1.4, ease: [0.22, 1, 0.36, 1] } }}
               className="absolute inset-0"
             >
-              <RoomScene escena={escenaDe(amb.room.name)!} className="h-full w-full" />
+              <EscenaImg escena={escenaDe(amb.room.name)!} className="h-full w-full" />
             </motion.div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1322]/80 via-transparent via-45% to-[#0b1322]/20" />
             <div className="absolute inset-x-0 bottom-0 px-6 pb-10 md:px-12 md:pb-14">
@@ -318,7 +318,7 @@ export default function Hero() {
               </motion.div>
             </div>
             <div className="absolute right-6 top-24 rounded-full bg-black/30 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 backdrop-blur md:right-12">
-              Ilustración
+              Render ilustrativo
             </div>
           </motion.div>
         )}

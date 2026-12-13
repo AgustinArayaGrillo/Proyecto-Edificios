@@ -14,3 +14,14 @@ npm run build   # export estático en /out
 ```
 
 Stack: Next.js 14 (App Router, export estático), Tailwind, Framer Motion.
+
+## Renders de ambientes
+
+Los renders de `public/render-*.jpg` salen de `render/escenas.py` (Blender, motor Cycles):
+
+```bash
+pip install bpy   # necesita Python 3.11
+python render/escenas.py living "$PWD/public/render-living.jpg" 1440 64
+```
+
+Escenas disponibles: `living`, `cocina`, `dormitorio`, `balcon`. Son ilustrativas y se reemplazan por los renders finales.

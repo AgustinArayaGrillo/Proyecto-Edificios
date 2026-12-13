@@ -127,8 +127,8 @@ export const pisos: Piso[] = Array.from({ length: edificio.pisos }, (_, i) => {
   return { numero, tipologia: ph ? "Penthouse" : "1 y 2 dormitorios", tipologiaId: ph ? "ph" : "2d", unidades, disponibles };
 });
 
-// Ambientes de la galería. Cada uno se dibuja con <RoomScene /> hasta tener renders.
-export type Escena = "living" | "cocina" | "dormitorio" | "bano" | "balcon";
+// Ambientes con render (ver components/Escena.tsx).
+export type Escena = "living" | "cocina" | "dormitorio" | "balcon";
 export const ambientesGaleria: { id: Escena; nombre: string; nota: string }[] = [
   { id: "living", nombre: "Living", nota: "Luz de tarde y ventanales de piso a techo" },
   { id: "cocina", nombre: "Cocina", nota: "Muebles en roble y mesada de granito negro" },
@@ -141,7 +141,6 @@ export function escenaDe(ambiente: string): Escena | null {
   if (/Living/.test(ambiente)) return "living";
   if (/Cocina/.test(ambiente)) return "cocina";
   if (/Suite|Dormitorio/.test(ambiente)) return "dormitorio";
-  if (/Baño|Toilette/.test(ambiente)) return "bano";
   if (/Balcón|Terraza|Piscina/.test(ambiente)) return "balcon";
   return null;
 }
